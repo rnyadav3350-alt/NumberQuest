@@ -114,6 +114,15 @@ html = """
             <button id="sdClear">Start over</button>
         </div>
     </section>
+    <footer class="credit">
+        <p class="made">Made by <strong>Rohan Yadav</strong></p>
+        <nav aria-label="Contact Rohan Yadav">
+            <a href="mailto:rnyadav3350@gmail.com" target="_blank" rel="noopener">Email</a>
+            <a href="https://www.linkedin.com/in/yadav-rohan-it-ssgp-dte" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://www.instagram.com/rohan_4.2.0" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </nav>
+        <p class="mail">rnyadav3350@gmail.com</p>
+    </footer>
 </main>
 
 <script>
@@ -544,4 +553,4 @@ newSudoku();
 </html>
 """
 
-components.html(html.replace("/*CSS*/", css), height=920, scrolling=True)
+components.html(html.replace("/*CSS*/", css), height=1060, scrolling=True)
