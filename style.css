@@ -1,4 +1,9 @@
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+    -webkit-user-select: none;          /* stops numbers turning blue */
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
 
 body {
     margin: 0;
@@ -168,3 +173,97 @@ figcaption {
 @media (prefers-reduced-motion: reduce) {
     .tile { transition: none; }
 }
+
+/* Tabs */
+
+.game[hidden] { display: none; }
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #2b2a27;
+}
+
+.tabs button.tab {
+    border: 0;
+    border-radius: 6px 6px 0 0;
+    background: #d8d0bd;
+}
+
+.tabs button.tab.active {
+    background: #2e2c29;
+    color: #fff8ee;
+}
+
+.choose { display: block; margin-bottom: 14px; }
+
+select {
+    margin-left: 8px;
+    padding: 5px;
+    border: 2px solid #2b2a27;
+    border-radius: 4px;
+    background: #fffdf7;
+    font: 15px Georgia, serif;
+}
+
+/* X O */
+
+#xoBoard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    aspect-ratio: 1;
+}
+
+#xoBoard button {
+    padding: 0;
+    border: 0;
+    background: #f3eee2;
+    font-size: 72px;
+    min-width: 0;
+    min-height: 0;
+}
+
+#xoBoard button.x { color: #b4472f; }
+#xoBoard button.o { color: #1d6f8a; }
+#xoBoard button.win { background: #f1d58a; }
+
+/* Sudoku */
+
+#grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    aspect-ratio: 1;
+    background: #fffdf7;
+}
+
+#grid button.cell {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid #c9c0aa;
+    border-bottom: 1px solid #c9c0aa;
+    border-radius: 0;
+    color: #1d6f8a;
+    font-size: 21px;
+}
+
+#grid button.cell:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid #2b2a27; }
+#grid button.cell:nth-child(n+19):nth-child(-n+27),
+#grid button.cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #2b2a27; }
+#grid button.cell.given { color: #2b2a27; font-weight: bold; }
+#grid button.cell.picked { background: #f1d58a; }
+#grid button.cell.clash { color: #c0261a; background: #f6d3cc; }
+
+#pad {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin-bottom: 10px;
+}
+
+#pad button { padding: 9px 0; font-size: 18px; }
