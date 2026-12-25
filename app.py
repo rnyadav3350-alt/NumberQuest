@@ -1,238 +1,68 @@
 
-import random
-import time
 from pathlib import Path
 import streamlit as st
-
-# ==========================================
-# PAGE CONFIG
-# ==========================================
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Number Quest",
     page_icon="🎮",
-    layout="centered",
+    layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# ==========================================
-# LOAD CSS USING st.html()
-# ==========================================
+# Load CSS from the ROOT project folder
+CSS_PATH = Path(__file__).parent / "style.css"
 
-css_path = Path(__file__).parent / "assets" / "style.css"
+if CSS_PATH.exists():
+    css = CSS_PATH.read_text(encoding="utf-8")
+else:
+    css = "body { background: #0b1020; color: white; }"
 
-if css_path.exists():
-    st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
+# Complete game interface
+html = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/*CSS*/
+</style>
+</head>
 
-# ==========================================
-# HTML RENDERING
-# ==========================================
+<body>
 
-def render_html(content):
-    st.html(content)
+<div class="game-container">
 
-
-# ==========================================
-# GAME CONSTANTS
-# ==========================================
-
-SIZE = 3
-SOLVED_BOARD = list(range(1, 9)) + [0]
-
-
-# ==========================================
-# PUZZLE GENERATION
-# ==========================================
-
-def get_neighbors(index):
-    row, col = divmod(index, SIZE)
-    neighbors = []
-
-    if row > 0:
-        neighbors.append(index - SIZE)
-    if row < SIZE - 1:
-        neighbors.append(index + SIZE)
-    if col > 0:
-        neighbors.append(index - 1)
-    if col < SIZE - 1:
-        neighbors.append(index + 1)
-
-    return neighbors
-
-
-def generate_puzzle():
-    board = SOLVED_BOARD.copy()
-    previous_empty = -1
-
-    for _ in range(150):
-        empty = board.index(0)
-
-        choices = [
-            p for p in get_neighbors(empty)
-            if p != previous_empty
-        ]
-
-        next_pos = random.choice(choices)
-
-        board[empty], board[next_pos] = (
-            board[next_pos], board[empty]
-        )
-
-        previous_empty = empty
-
-    if board == SOLVED_BOARD:
-        return generate_puzzle()
-
-    return board
-
-
-# ==========================================
-# GAME STATE
-# ==========================================
-
-def start_new_game():
-    board = generate_puzzle()
-
-    st.session_state.board = board
-    st.session_state.initial_board = board.copy()
-    st.session_state.moves = 0
-    st.session_state.start_time = time.time()
-    st.session_state.final_time = 0
-    st.session_state.finished = False
-
-
-def initialize_game():
-    if "board" not in st.session_state:
-        start_new_game()
-
-    if "best_moves" not in st.session_state:
-        st.session_state.best_moves = None
-
-    if "best_time" not in st.session_state:
-        st.session_state.best_time = None
-
-
-def restart_game():
-    st.session_state.board = (
-        st.session_state.initial_board.copy()
-    )
-    st.session_state.moves = 0
-    st.session_state.start_time = time.time()
-    st.session_state.final_time = 0
-    st.session_state.finished = False
-
-
-def move_tile(index):
-    if st.session_state.finished:
-        return
-
-    board = st.session_state.board
-    empty = board.index(0)
-
-    if index not in get_neighbors(empty):
-        return
-
-    board[index], board[empty] = (
-        board[empty], board[index]
-    )
-
-    st.session_state.moves += 1
-
-    if board == SOLVED_BOARD:
-        elapsed = int(
-            time.time() - st.session_state.start_time
-        )
-
-        st.session_state.final_time = elapsed
-        st.session_state.finished = True
-
-        moves = st.session_state.moves
-
-        if (
-            st.session_state.best_moves is None
-            or moves < st.session_state.best_moves
-        ):
-            st.session_state.best_moves = moves
-
-        if (
-            st.session_state.best_time is None
-            or elapsed < st.session_state.best_time
-        ):
-            st.session_state.best_time = elapsed
-
-
-# ==========================================
-# HELPER FUNCTIONS
-# ==========================================
-
-def get_elapsed_time():
-    if st.session_state.finished:
-        return st.session_state.final_time
-
-    return int(time.time() - st.session_state.start_time)
-
-
-def format_time(seconds):
-    return f"{seconds // 60:02d}:{seconds % 60:02d}"
-
-
-# ==========================================
-# HEADER
-# ==========================================
-
-def render_header():
-    render_html("""
-        <div class="hero">
-            <div class="brand-icon">✦</div>
-            <div class="eyebrow">THE DAILY BRAIN CHALLENGE</div>
-            <h1>NUMBER <span>QUEST</span></h1>
-            <p class="hero-subtitle">
-                Think smart. Move wisely. Master the numbers.
-            </p>
-            <div class="game-tag">
-                <span class="live-dot"></span>
-                CLASSIC SLIDING PUZZLE
-            </div>
+    <header class="hero">
+        <div class="brand-icon">✦</div>
+        <div class="eyebrow">THE DAILY BRAIN CHALLENGE</div>
+        <h1>NUMBER <span>QUEST</span></h1>
+        <p>Think smart. Move wisely. Master the numbers.</p>
+        <div class="game-tag">
+            <span class="live-dot"></span>
+            CLASSIC SLIDING PUZZLE
         </div>
-    """)
+    </header>
 
+    <section class="stats-section">
+        <div class="section-label">YOUR SESSION</div>
 
-# ==========================================
-# STATISTICS
-# ==========================================
-
-def render_stats():
-    col1, col2 = st.columns(2)
-
-    with col1:
-        render_html(f"""
+        <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon">↗</div>
                 <div class="stat-label">TOTAL MOVES</div>
-                <div class="stat-value">
-                    {st.session_state.moves}
-                </div>
+                <div class="stat-value" id="moves">0</div>
             </div>
-        """)
 
-    with col2:
-        render_html(f"""
             <div class="stat-card">
                 <div class="stat-icon">◷</div>
                 <div class="stat-label">TIME ELAPSED</div>
-                <div class="stat-value">
-                    {format_time(get_elapsed_time())}
-                </div>
+                <div class="stat-value" id="timer">00:00</div>
             </div>
-        """)
+        </div>
+    </section>
 
-
-# ==========================================
-# PUZZLE BOARD
-# ==========================================
-
-def render_board():
-    render_html("""
+    <section class="puzzle-section">
         <div class="board-heading">
             <div>
                 <div class="section-title">Arrange the tiles</div>
@@ -240,181 +70,305 @@ def render_board():
                     Put every number in the correct order
                 </div>
             </div>
-            <div class="board-level">LEVEL 01</div>
+            <div class="level-tag">LEVEL 01</div>
         </div>
-    """)
 
-    with st.container(key="puzzle_board"):
-        for row in range(SIZE):
-            columns = st.columns(3, gap="small")
+        <div class="board-wrapper">
+            <div class="board" id="board"></div>
+        </div>
 
-            for col in range(SIZE):
-                index = row * SIZE + col
-                value = st.session_state.board[index]
-
-                with columns[col]:
-                    if value == 0:
-                        st.button(
-                            " ",
-                            key=f"tile_{index}",
-                            disabled=True,
-                            use_container_width=True
-                        )
-                    else:
-                        st.button(
-                            str(value),
-                            key=f"tile_{index}",
-                            on_click=move_tile,
-                            args=(index,),
-                            disabled=st.session_state.finished,
-                            use_container_width=True
-                        )
-
-    render_html("""
-        <div class="board-instruction">
+        <div class="instruction">
             <span>✦</span>
             Tap a tile next to the empty space to move it
         </div>
-    """)
+    </section>
 
+    <section class="controls-section">
+        <div class="section-label">GAME CONTROLS</div>
 
-# ==========================================
-# CONTROLS
-# ==========================================
+        <div class="controls-grid">
+            <button class="new-game" id="newGame">
+                ↻ NEW GAME
+            </button>
 
-def render_controls():
-    render_html("""
-        <div class="controls-heading">GAME CONTROLS</div>
-    """)
+            <button class="restart" id="restart">
+                ⟲ RESTART
+            </button>
+        </div>
+    </section>
 
-    col1, col2 = st.columns(2)
+    <section class="best-card">
+        <div class="best-title">🏆 YOUR PERSONAL BEST</div>
 
-    with col1:
-        st.button(
-            "↻ NEW GAME",
-            key="new_game",
-            on_click=start_new_game,
-            use_container_width=True
-        )
-
-    with col2:
-        st.button(
-            "⟲ RESTART",
-            key="restart",
-            on_click=restart_game,
-            use_container_width=True
-        )
-
-
-# ==========================================
-# PERSONAL BEST
-# ==========================================
-
-def render_best_score():
-    moves = st.session_state.best_moves
-    best_time = st.session_state.best_time
-
-    moves_text = str(moves) if moves is not None else "--"
-    time_text = format_time(best_time) if best_time is not None else "--:--"
-
-    render_html(f"""
-        <div class="best-card">
-            <div class="best-title">
-                🏆 YOUR PERSONAL BEST
+        <div class="best-grid">
+            <div>
+                <div class="best-label">FEWEST MOVES</div>
+                <div class="best-value" id="bestMoves">--</div>
             </div>
-            <div class="best-grid">
-                <div>
-                    <div class="best-label">FEWEST MOVES</div>
-                    <div class="best-value">{moves_text}</div>
-                </div>
-                <div>
-                    <div class="best-label">FASTEST TIME</div>
-                    <div class="best-value">{time_text}</div>
-                </div>
+
+            <div>
+                <div class="best-label">FASTEST TIME</div>
+                <div class="best-value" id="bestTime">--:--</div>
             </div>
         </div>
-    """)
+    </section>
 
+    <section class="win-card" id="winCard">
+        <div class="trophy">🏆</div>
+        <div class="win-title">PUZZLE SOLVED!</div>
+        <p>Excellent work! You conquered the challenge.</p>
 
-# ==========================================
-# VICTORY SCREEN
-# ==========================================
-
-def render_win_screen():
-    render_html(f"""
-        <div class="win-card">
-            <div class="trophy">🏆</div>
-            <div class="win-title">PUZZLE SOLVED!</div>
-            <div class="win-subtitle">
-                Excellent work! You conquered the challenge.
+        <div class="win-stats">
+            <div>
+                <div class="best-label">MOVES</div>
+                <div class="win-number" id="winMoves">0</div>
             </div>
-            <div class="win-stats">
-                <div>
-                    <div class="best-label">MOVES</div>
-                    <div class="win-number">
-                        {st.session_state.moves}
-                    </div>
-                </div>
-                <div>
-                    <div class="best-label">TIME</div>
-                    <div class="win-number">
-                        {format_time(st.session_state.final_time)}
-                    </div>
-                </div>
+            <div>
+                <div class="best-label">TIME</div>
+                <div class="win-number" id="winTime">00:00</div>
             </div>
         </div>
-    """)
 
-    st.balloons()
+        <button class="new-game play-again" id="playAgain">
+            PLAY AGAIN →
+        </button>
+    </section>
 
-    st.button(
-        "PLAY AGAIN →",
-        key="play_again",
-        on_click=start_new_game,
-        use_container_width=True
-    )
-
-
-# ==========================================
-# FOOTER
-# ==========================================
-
-def render_footer():
-    render_html("""
-        <div class="footer">
-            <div class="footer-brand">NUMBER QUEST ✦</div>
-            <div>BUILT FOR CURIOUS MINDS</div>
-            <div class="footer-copy">
-                © 2026 NUMBER QUEST. HAVE FUN!
-            </div>
+    <footer class="footer">
+        <div class="footer-brand">NUMBER QUEST ✦</div>
+        <div>BUILT FOR CURIOUS MINDS</div>
+        <div class="footer-copy">
+            © 2026 NUMBER QUEST. HAVE FUN!
         </div>
-    """)
+    </footer>
 
+</div>
 
-# ==========================================
-# MAIN APPLICATION
-# ==========================================
+<script>
+const solved = [1,2,3,4,5,6,7,8,0];
 
-initialize_game()
-render_header()
+let board = [];
+let initialBoard = [];
+let moves = 0;
+let startTime = Date.now();
+let elapsed = 0;
+let finished = false;
+let timerInterval = null;
 
+const boardElement = document.getElementById("board");
 
-@st.fragment(run_every="1s")
-def game_screen():
-    render_html('<div class="stats-heading">YOUR SESSION</div>')
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
 
-    render_stats()
-    st.write("")
+    return String(minutes).padStart(2,"0") + ":" +
+           String(remaining).padStart(2,"0");
+}
 
-    if st.session_state.finished:
-        render_win_screen()
-    else:
-        render_board()
-        render_controls()
+function getElapsed() {
+    if (finished) return elapsed;
+    return Math.floor((Date.now() - startTime) / 1000);
+}
 
-    st.write("")
-    render_best_score()
+function updateStats() {
+    document.getElementById("moves").textContent = moves;
+    document.getElementById("timer").textContent =
+        formatTime(getElapsed());
+}
 
+function neighbors(index) {
+    const row = Math.floor(index / 3);
+    const col = index % 3;
 
-game_screen()
-render_footer()
+    const result = [];
+
+    if (row > 0) result.push(index - 3);
+    if (row < 2) result.push(index + 3);
+    if (col > 0) result.push(index - 1);
+    if (col < 2) result.push(index + 1);
+
+    return result;
+}
+
+function renderBoard() {
+    boardElement.innerHTML = "";
+
+    board.forEach((value, index) => {
+        const tile = document.createElement("button");
+
+        tile.className = value === 0 ? "tile empty" : "tile";
+        tile.textContent = value === 0 ? "" : value;
+        tile.setAttribute("aria-label",
+            value === 0 ? "Empty space" : "Tile " + value
+        );
+
+        if (value !== 0) {
+            tile.addEventListener("click", () => moveTile(index));
+        }
+
+        boardElement.appendChild(tile);
+    });
+}
+
+function generatePuzzle() {
+    let values = solved.slice();
+    let previousEmpty = -1;
+
+    // Scramble using legal moves, guaranteeing solvability
+    for (let i = 0; i < 150; i++) {
+        const empty = values.indexOf(0);
+
+        let options = neighbors(empty).filter(
+            position => position !== previousEmpty
+        );
+
+        const next = options[
+            Math.floor(Math.random() * options.length)
+        ];
+
+        [values[empty], values[next]] =
+            [values[next], values[empty]];
+
+        previousEmpty = empty;
+    }
+
+    if (values.every((v, i) => v === solved[i])) {
+        return generatePuzzle();
+    }
+
+    return values;
+}
+
+function moveTile(index) {
+    if (finished) return;
+
+    const empty = board.indexOf(0);
+
+    if (!neighbors(empty).includes(index)) return;
+
+    [board[index], board[empty]] =
+        [board[empty], board[index]];
+
+    moves++;
+
+    renderBoard();
+    updateStats();
+
+    if (board.every((value, i) => value === solved[i])) {
+        winGame();
+    }
+}
+
+function startNewGame() {
+    board = generatePuzzle();
+    initialBoard = board.slice();
+
+    moves = 0;
+    elapsed = 0;
+    finished = false;
+    startTime = Date.now();
+
+    document.getElementById("winCard").style.display = "none";
+
+    renderBoard();
+    updateStats();
+}
+
+function restartGame() {
+    board = initialBoard.slice();
+
+    moves = 0;
+    elapsed = 0;
+    finished = false;
+    startTime = Date.now();
+
+    document.getElementById("winCard").style.display = "none";
+
+    renderBoard();
+    updateStats();
+}
+
+function loadBestScores() {
+    try {
+        const savedMoves = localStorage.getItem("nq_best_moves");
+        const savedTime = localStorage.getItem("nq_best_time");
+
+        document.getElementById("bestMoves").textContent =
+            savedMoves || "--";
+
+        document.getElementById("bestTime").textContent =
+            savedTime === null ? "--:--" :
+            formatTime(Number(savedTime));
+    } catch (error) {
+        document.getElementById("bestMoves").textContent = "--";
+        document.getElementById("bestTime").textContent = "--:--";
+    }
+}
+
+function winGame() {
+    finished = true;
+    elapsed = getElapsed();
+
+    document.getElementById("winMoves").textContent = moves;
+    document.getElementById("winTime").textContent =
+        formatTime(elapsed);
+
+    document.getElementById("winCard").style.display = "block";
+
+    try {
+        const oldMoves = Number(
+            localStorage.getItem("nq_best_moves")
+        ) || Infinity;
+
+        const oldTime = Number(
+            localStorage.getItem("nq_best_time")
+        ) || Infinity;
+
+        if (moves < oldMoves) {
+            localStorage.setItem("nq_best_moves", moves);
+        }
+
+        if (elapsed < oldTime) {
+            localStorage.setItem("nq_best_time", elapsed);
+        }
+    } catch (error) {
+        // The game remains playable if storage is unavailable.
+    }
+
+    loadBestScores();
+    updateStats();
+}
+
+document.getElementById("newGame").addEventListener(
+    "click", startNewGame
+);
+
+document.getElementById("restart").addEventListener(
+    "click", restartGame
+);
+
+document.getElementById("playAgain").addEventListener(
+    "click", startNewGame
+);
+
+loadBestScores();
+startNewGame();
+
+timerInterval = setInterval(() => {
+    updateStats();
+}, 1000);
+</script>
+
+</body>
+</html>
+"""
+
+# Insert external CSS into the game
+html = html.replace("/*CSS*/", css)
+
+# Display complete responsive game
+components.html(
+    html,
+    height=1150,
+    scrolling=True
+)
