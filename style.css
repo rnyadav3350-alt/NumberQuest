@@ -1,0 +1,378 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --bg: #0b1020;
+    --purple: #8875ff;
+    --muted: #9ca7c4;
+}
+
+* {
+    font-family: 'Inter', sans-serif;
+}
+
+.stApp {
+    background:
+        radial-gradient(circle at 10% 5%, rgba(104,76,255,.18), transparent 35%),
+        radial-gradient(circle at 90% 70%, rgba(41,108,255,.12), transparent 35%),
+        var(--bg);
+    color: white;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+
+#MainMenu,
+footer,
+[data-testid="stSidebar"],
+[data-testid="collapsedControl"] {
+    display: none;
+}
+
+.block-container {
+    max-width: 690px !important;
+    padding: 2.5rem 1rem 2rem !important;
+}
+
+/* HERO */
+
+.hero {
+    text-align: center;
+    padding: 15px 0 35px;
+}
+
+.brand-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 19px;
+    background: linear-gradient(135deg,#9c8aff,#5845d6);
+    color: white;
+    font-size: 32px;
+    box-shadow: 0 8px 35px rgba(115,91,255,.4);
+}
+
+.eyebrow {
+    color: #a99aff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 4px;
+}
+
+.hero h1 {
+    font-size: clamp(32px,7vw,49px) !important;
+    font-weight: 900 !important;
+    letter-spacing: -2px;
+    color: white !important;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg,#a995ff,#6b8cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.game-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 20px;
+    padding: 9px 17px;
+    border: 1px solid rgba(155,140,255,.2);
+    border-radius: 30px;
+    background: rgba(117,97,255,.08);
+    color: #c2b8ff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    background: #6df0b2;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #6df0b2;
+}
+
+/* HEADINGS */
+
+.stats-heading,
+.controls-heading {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #8f9bbd;
+    margin: 10px 0 14px;
+}
+
+.board-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 25px 0 16px;
+}
+
+.section-title {
+    color: white;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.board-level {
+    color: #b7aaff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: rgba(126,105,255,.13);
+    border: 1px solid rgba(155,140,255,.2);
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+/* STATISTICS */
+
+.stat-card {
+    background: linear-gradient(145deg,rgba(31,40,73,.95),rgba(20,26,49,.95));
+    border: 1px solid rgba(145,134,255,.17);
+    border-radius: 19px;
+    padding: 17px 18px;
+    min-height: 112px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.17);
+}
+
+.stat-icon {
+    color: #aa9aff;
+    font-size: 18px;
+}
+
+.stat-label {
+    color: #929fbe;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    margin-top: 7px;
+}
+
+.stat-value {
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* PUZZLE BOARD */
+
+.st-key-puzzle_board {
+    background: linear-gradient(145deg,rgba(34,43,79,.95),rgba(19,25,49,.98));
+    border: 1px solid rgba(151,139,255,.25);
+    border-radius: 25px;
+    padding: clamp(10px,3vw,17px);
+    box-shadow: 0 20px 55px rgba(0,0,0,.3);
+}
+
+.st-key-puzzle_board [class*="st-key-tile_"] button {
+    min-height: clamp(75px,17vw,125px) !important;
+    height: clamp(75px,17vw,125px) !important;
+    border-radius: 17px !important;
+    border: 1px solid rgba(255,255,255,.17) !important;
+    background: linear-gradient(145deg,#8977ff,#5543d3) !important;
+    color: white !important;
+    font-size: clamp(26px,6vw,39px) !important;
+    font-weight: 900 !important;
+    box-shadow: 0 7px 17px rgba(92,69,222,.32);
+    transition: all .18s ease;
+}
+
+.st-key-puzzle_board [class*="st-key-tile_"] button:hover:not(:disabled) {
+    transform: translateY(-3px) scale(1.02);
+    filter: brightness(1.13);
+}
+
+.st-key-puzzle_board [class*="st-key-tile_"] button:disabled {
+    background: rgba(8,13,31,.65) !important;
+    border: 1px dashed rgba(163,151,255,.19) !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+/* INSTRUCTIONS */
+
+.board-instruction {
+    text-align: center;
+    color: #929fbe;
+    font-size: 11px;
+    padding: 17px 5px 22px;
+}
+
+.board-instruction span {
+    color: #a995ff;
+    margin-right: 6px;
+}
+
+/* CONTROLS */
+
+.st-key-new_game button {
+    background: linear-gradient(120deg,#8875ff,#6049db) !important;
+    border: none !important;
+    color: white !important;
+}
+
+.st-key-restart button {
+    background: rgba(120,105,255,.1) !important;
+    border: 1px solid rgba(155,140,255,.3) !important;
+    color: #c5baff !important;
+}
+
+.st-key-new_game button,
+.st-key-restart button,
+.st-key-play_again button {
+    min-height: 49px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* BEST SCORE */
+
+.best-card {
+    margin-top: 12px;
+    padding: 19px;
+    background: linear-gradient(120deg,rgba(39,44,77,.85),rgba(26,33,59,.95));
+    border: 1px solid rgba(255,202,106,.16);
+    border-radius: 19px;
+}
+
+.best-title {
+    color: #ffd68c;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    margin-bottom: 18px;
+}
+
+.best-grid,
+.win-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.best-label {
+    color: #9ca8c6;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.best-value {
+    color: white;
+    font-size: 24px;
+    font-weight: 900;
+    margin-top: 5px;
+}
+
+/* VICTORY */
+
+.win-card {
+    text-align: center;
+    padding: 30px 18px;
+    margin: 15px 0;
+    background: linear-gradient(145deg,rgba(71,57,135,.5),rgba(28,36,67,.9));
+    border: 1px solid rgba(255,208,111,.35);
+    border-radius: 24px;
+}
+
+.trophy {
+    font-size: 58px;
+    margin-bottom: 12px;
+}
+
+.win-title {
+    color: #ffda93;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.win-subtitle {
+    color: #bdc4dc;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.win-number {
+    color: white;
+    font-size: 25px;
+    font-weight: 900;
+    margin-top: 6px;
+}
+
+.st-key-play_again button {
+    background: linear-gradient(120deg,#8875ff,#6049db) !important;
+    color: white !important;
+    border: none !important;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 22px;
+    margin-top: 38px;
+    color: #687593;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    line-height: 2.2;
+}
+
+.footer-brand {
+    color: #b4a7ff;
+    font-weight: 900;
+    font-size: 12px;
+}
+
+.footer-copy {
+    color: #53617e;
+    font-size: 8px;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .block-container {
+        padding: 1.4rem 12px 2rem !important;
+    }
+
+    .hero {
+        padding-bottom: 25px;
+    }
+
+    .stat-card {
+        padding: 13px;
+        min-height: 100px;
+    }
+
+    .st-key-puzzle_board {
+        border-radius: 20px;
+    }
+}
