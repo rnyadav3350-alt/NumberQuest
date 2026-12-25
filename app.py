@@ -10,15 +10,99 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Load CSS from the ROOT project folder
+# Load CSS from project root
 CSS_PATH = Path(__file__).parent / "style.css"
 
 if CSS_PATH.exists():
     css = CSS_PATH.read_text(encoding="utf-8")
 else:
-    css = "body { background: #0b1020; color: white; }"
+    css = ""
 
-# Complete game interface
+# Winning animation CSS
+celebration_css = """
+.win-card {
+    animation: victoryEnter .65s cubic-bezier(.2,.8,.2,1);
+    overflow: hidden;
+}
+
+@keyframes victoryEnter {
+    0% {
+        opacity: 0;
+        transform: scale(.65) translateY(30px);
+    }
+    70% {
+        transform: scale(1.06) translateY(-5px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.trophy {
+    display: inline-block;
+    animation: trophyBounce 1s ease-in-out infinite alternate;
+}
+
+@keyframes trophyBounce {
+    from {
+        transform: translateY(0) rotate(-8deg) scale(1);
+    }
+    to {
+        transform: translateY(-12px) rotate(8deg) scale(1.15);
+    }
+}
+
+.win-title {
+    animation: titleGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    from {
+        text-shadow: 0 0 5px rgba(255,214,140,.2);
+    }
+    to {
+        text-shadow: 0 0 22px rgba(255,214,140,.9);
+    }
+}
+
+.confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 15px;
+    z-index: 99999;
+    pointer-events: none;
+    animation: confettiFall var(--fall-duration) linear forwards;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translate3d(0,0,0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(var(--drift),110vh,0) rotate(900deg);
+        opacity: 0;
+    }
+}
+
+.win-card .play-again {
+    animation: buttonPulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes buttonPulse {
+    from {
+        box-shadow: 0 0 5px rgba(136,117,255,.2);
+    }
+    to {
+        box-shadow: 0 0 24px rgba(136,117,255,.8);
+    }
+}
+"""
+
+css += "\n" + celebration_css
+
 html = """
 <!DOCTYPE html>
 <html>
@@ -123,6 +207,7 @@ html = """
                 <div class="best-label">MOVES</div>
                 <div class="win-number" id="winMoves">0</div>
             </div>
+
             <div>
                 <div class="best-label">TIME</div>
                 <div class="win-number" id="winTime">00:00</div>
@@ -145,6 +230,7 @@ html = """
 </div>
 
 <script>
+
 const solved = [1,2,3,4,5,6,7,8,0];
 
 let board = [];
@@ -153,7 +239,6 @@ let moves = 0;
 let startTime = Date.now();
 let elapsed = 0;
 let finished = false;
-let timerInterval = null;
 
 const boardElement = document.getElementById("board");
 
@@ -167,11 +252,13 @@ function formatTime(seconds) {
 
 function getElapsed() {
     if (finished) return elapsed;
+
     return Math.floor((Date.now() - startTime) / 1000);
 }
 
 function updateStats() {
     document.getElementById("moves").textContent = moves;
+
     document.getElementById("timer").textContent =
         formatTime(getElapsed());
 }
@@ -197,8 +284,11 @@ function renderBoard() {
         const tile = document.createElement("button");
 
         tile.className = value === 0 ? "tile empty" : "tile";
+
         tile.textContent = value === 0 ? "" : value;
-        tile.setAttribute("aria-label",
+
+        tile.setAttribute(
+            "aria-label",
             value === 0 ? "Empty space" : "Tile " + value
         );
 
@@ -214,7 +304,6 @@ function generatePuzzle() {
     let values = solved.slice();
     let previousEmpty = -1;
 
-    // Scramble using legal moves, guaranteeing solvability
     for (let i = 0; i < 150; i++) {
         const empty = values.indexOf(0);
 
@@ -259,62 +348,77 @@ function moveTile(index) {
     }
 }
 
-function startNewGame() {
-    board = generatePuzzle();
-    initialBoard = board.slice();
+/* CONFETTI CELEBRATION */
 
-    moves = 0;
-    elapsed = 0;
-    finished = false;
-    startTime = Date.now();
+function celebrate() {
+    const colors = [
+        "#8875ff",
+        "#ffcf70",
+        "#6df0b2",
+        "#ff79b0",
+        "#70c8ff",
+        "#ffffff"
+    ];
 
-    document.getElementById("winCard").style.display = "none";
+    for (let i = 0; i < 100; i++) {
+        const piece = document.createElement("div");
 
-    renderBoard();
-    updateStats();
-}
+        piece.className = "confetti-piece";
 
-function restartGame() {
-    board = initialBoard.slice();
+        piece.style.left = Math.random() * 100 + "vw";
 
-    moves = 0;
-    elapsed = 0;
-    finished = false;
-    startTime = Date.now();
+        piece.style.backgroundColor =
+            colors[Math.floor(Math.random() * colors.length)];
 
-    document.getElementById("winCard").style.display = "none";
+        piece.style.setProperty(
+            "--drift",
+            (Math.random() * 300 - 150) + "px"
+        );
 
-    renderBoard();
-    updateStats();
-}
+        piece.style.setProperty(
+            "--fall-duration",
+            (2 + Math.random() * 3) + "s"
+        );
 
-function loadBestScores() {
-    try {
-        const savedMoves = localStorage.getItem("nq_best_moves");
-        const savedTime = localStorage.getItem("nq_best_time");
+        piece.style.animationDelay =
+            (Math.random() * 0.8) + "s";
 
-        document.getElementById("bestMoves").textContent =
-            savedMoves || "--";
+        document.body.appendChild(piece);
 
-        document.getElementById("bestTime").textContent =
-            savedTime === null ? "--:--" :
-            formatTime(Number(savedTime));
-    } catch (error) {
-        document.getElementById("bestMoves").textContent = "--";
-        document.getElementById("bestTime").textContent = "--:--";
+        setTimeout(() => piece.remove(), 6000);
     }
 }
 
+/* WIN FUNCTION */
+
 function winGame() {
+
+    // Capture time BEFORE marking the game finished
+    elapsed = Math.floor((Date.now() - startTime) / 1000);
+
     finished = true;
-    elapsed = getElapsed();
 
     document.getElementById("winMoves").textContent = moves;
+
     document.getElementById("winTime").textContent =
         formatTime(elapsed);
 
-    document.getElementById("winCard").style.display = "block";
+    const winCard = document.getElementById("winCard");
 
+    winCard.style.display = "block";
+
+    // Restart victory entrance animation
+    winCard.style.animation = "none";
+
+    void winCard.offsetWidth;
+
+    winCard.style.animation =
+        "victoryEnter .65s cubic-bezier(.2,.8,.2,1)";
+
+    // Launch confetti
+    celebrate();
+
+    // Save personal records
     try {
         const oldMoves = Number(
             localStorage.getItem("nq_best_moves")
@@ -331,12 +435,67 @@ function winGame() {
         if (elapsed < oldTime) {
             localStorage.setItem("nq_best_time", elapsed);
         }
+
     } catch (error) {
-        // The game remains playable if storage is unavailable.
+        console.log("Storage unavailable");
     }
 
     loadBestScores();
     updateStats();
+}
+
+function startNewGame() {
+    board = generatePuzzle();
+
+    initialBoard = board.slice();
+
+    moves = 0;
+    elapsed = 0;
+    finished = false;
+
+    startTime = Date.now();
+
+    document.getElementById("winCard").style.display = "none";
+
+    renderBoard();
+    updateStats();
+}
+
+function restartGame() {
+    board = initialBoard.slice();
+
+    moves = 0;
+    elapsed = 0;
+    finished = false;
+
+    startTime = Date.now();
+
+    document.getElementById("winCard").style.display = "none";
+
+    renderBoard();
+    updateStats();
+}
+
+function loadBestScores() {
+    try {
+        const savedMoves =
+            localStorage.getItem("nq_best_moves");
+
+        const savedTime =
+            localStorage.getItem("nq_best_time");
+
+        document.getElementById("bestMoves").textContent =
+            savedMoves || "--";
+
+        document.getElementById("bestTime").textContent =
+            savedTime === null
+                ? "--:--"
+                : formatTime(Number(savedTime));
+
+    } catch (error) {
+        document.getElementById("bestMoves").textContent = "--";
+        document.getElementById("bestTime").textContent = "--:--";
+    }
 }
 
 document.getElementById("newGame").addEventListener(
@@ -352,21 +511,23 @@ document.getElementById("playAgain").addEventListener(
 );
 
 loadBestScores();
+
 startNewGame();
 
-timerInterval = setInterval(() => {
+setInterval(() => {
     updateStats();
 }, 1000);
+
 </script>
 
 </body>
 </html>
 """
 
-# Insert external CSS into the game
+# Insert CSS into HTML
 html = html.replace("/*CSS*/", css)
 
-# Display complete responsive game
+# Render game
 components.html(
     html,
     height=1150,
