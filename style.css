@@ -267,3 +267,45 @@ select {
 }
 
 #pad button { padding: 9px 0; font-size: 18px; }
+
+/* Maker's credit, shown under every game */
+
+.credit {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 2px solid #2b2a27;
+    text-align: center;
+}
+
+.credit p { margin: 0; }
+
+.credit nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0 8px;
+}
+
+.credit a {
+    padding: 7px 14px;
+    border: 2px solid #2b2a27;
+    border-radius: 4px;
+    color: #2b2a27;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.credit a:hover { background: #2e2c29; color: #fff8ee; }
+
+.credit a:focus-visible {
+    outline: 3px solid #1d6f8a;
+    outline-offset: 1px;
+}
+
+/* lets visitors copy the address */
+.credit .mail {
+    color: #6b665b;
+    font-size: 13px;
+    -webkit-user-select: text;
+    user-select: text;
+}
