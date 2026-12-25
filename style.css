@@ -492,3 +492,87 @@ button {
         padding-top: 40px;
     }
 }
+
+/* ===== WINNING CELEBRATION ANIMATION ===== */
+
+.win-card {
+    animation: victoryEnter .65s cubic-bezier(.2,.8,.2,1);
+    overflow: hidden;
+}
+
+@keyframes victoryEnter {
+    0% {
+        opacity: 0;
+        transform: scale(.65) translateY(30px);
+    }
+    70% {
+        transform: scale(1.06) translateY(-5px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.trophy {
+    display: inline-block;
+    animation: trophyBounce 1s ease-in-out infinite alternate;
+}
+
+@keyframes trophyBounce {
+    from {
+        transform: translateY(0) rotate(-8deg) scale(1);
+    }
+    to {
+        transform: translateY(-12px) rotate(8deg) scale(1.15);
+    }
+}
+
+.win-title {
+    animation: titleGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    from {
+        text-shadow: 0 0 5px rgba(255,214,140,.2);
+    }
+    to {
+        text-shadow: 0 0 22px rgba(255,214,140,.9);
+    }
+}
+
+/* Confetti */
+
+.confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 15px;
+    z-index: 9999;
+    pointer-events: none;
+    animation: confettiFall var(--fall-duration) linear forwards;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translate3d(0,0,0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(var(--drift),110vh,0) rotate(900deg);
+        opacity: 0;
+    }
+}
+
+.win-card .play-again {
+    animation: buttonPulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes buttonPulse {
+    from {
+        box-shadow: 0 0 5px rgba(136,117,255,.2);
+    }
+    to {
+        box-shadow: 0 0 24px rgba(136,117,255,.8);
+    }
+}
